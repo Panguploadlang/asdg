@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Library</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Database Initialization
+        const INIT_DB = {
+            students: [
+                {id: '23-0717', name: 'Aldrin Samson', course: 'BSCS', dept: 'CCSICT', contact: 'aldrin@test.com'},
+                {id: '23-2001', name: 'Mary Angel', course: 'BSIT', dept: 'CCSICT', contact: 'mary@test.com'}
+            ],
+            books: [
+                {acc: 'ACC-001', title: 'Clean Code', author: 'Robert Martin', status: 'Available'},
+                {acc: 'ACC-002', title: 'Intro to Algorithms', author: 'Thomas Cormen', status: 'Borrowed'},
+                {acc: 'ACC-003', title: 'Design Patterns', author: 'Gang of Four', status: 'Lost'}
+            ],
+            transactions: [],
+            payments: []
+        };
+        // Initialize DB if it doesn't exist
+        if (!localStorage.getItem('libraryDB')) {
+            localStorage.setItem('libraryDB', JSON.stringify(INIT_DB));
+        }
+    </script>
+</head>
+<body class="centered-layout">
+    <div class="card auth-card">
+        <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 20px;">
+            <img src="isulogo.png" style="height: 60px; width: auto;" alt="ISU">
+            <img src="librarylogo.png" style="height: 70px; width: auto;" alt="Lib">
+            <img src="deplogo.png" style="height: 60px; width: auto;" alt="Dept">
+        </div>
+        
+        <h2 style="margin-bottom: 10px;">Library Portal</h2>
+        <p style="color: var(--text-light); margin-bottom: 30px;">Digital Access Management</p>
+        
+        <form onsubmit="handleLogin(event)">
+            <div style="text-align: left; margin-bottom: 5px; color: var(--text-light); font-size: 0.9rem;">User ID / Username</div>
+            <input type="text" id="username" placeholder="e.g., admin or 23-0717" required>
+            
+            <div style="text-align: left; margin-bottom: 5px; color: var(--text-light); font-size: 0.9rem;">Password</div>
+            <input type="password" id="password" placeholder="Password" required>
+            
+            <button type="submit" class="btn" style="width: 100%;">Login</button>
+        </form>
+        <p style="margin-top: 20px; font-size: 0.8rem; color: #555;">
+
+        </p>
+    </div>
+
+    <script>
+        function handleLogin(e) {
+            e.preventDefault(); // Stop page reload
+
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            
+            // 1. Check Admin Credentials
+            if (u === 'admin' && p === 'admin123') {
+                console.log("Admin login success. Redirecting...");
+                sessionStorage.setItem('role', 'admin');
+                
+                // IMPORTANT: Redirect to the RENAMED file
+                window.location.href = 'verify_otp.html'; 
+                return;
+            }
+
+            // 2. Check Student Credentials
+            const db = JSON.parse(localStorage.getItem('libraryDB'));
+            const student = db.students.find(s => s.id === u);
+            
+            if (student) {
+                console.log("Student login success.");
+                sessionStorage.setItem('role', 'student');
+                sessionStorage.setItem('studentId', student.id);
+                sessionStorage.setItem('isLoggedIn', 'true');
+                window.location.href = 'student_dashboard.html';
+                return;
+            }
+
+            // 3. Login Failed
+            alert('Invalid Credentials. Try: admin / admin123');
+        }
+    </script>
+</body>
+</html>
